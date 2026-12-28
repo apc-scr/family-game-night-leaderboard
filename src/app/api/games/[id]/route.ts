@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireUnlock } from "@/lib/auth";
 import { jsonError, readJson } from "@/lib/http";
 import { removeGame, renameGame } from "@/lib/store";
 
@@ -8,6 +9,7 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: Params) {
   try {
+    await requireUnlock();
     const { id } = await params;
     const body = await readJson(request);
     return NextResponse.json(await renameGame(id, body.name));
@@ -18,6 +20,7 @@ export async function PATCH(request: Request, { params }: Params) {
 
 export async function DELETE(_request: Request, { params }: Params) {
   try {
+    await requireUnlock();
     const { id } = await params;
     return NextResponse.json(await removeGame(id));
   } catch (error) {

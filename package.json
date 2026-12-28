@@ -7,7 +7,7 @@
     "build": "next build --turbopack && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/scoring.test.ts"
+    "test": "tsx --test src/lib/scoring.test.ts src/lib/auth.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

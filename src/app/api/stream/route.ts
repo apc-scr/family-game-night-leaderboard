@@ -1,9 +1,17 @@
+import { requireUnlock } from "@/lib/auth";
 import { subscribeRevision } from "@/lib/bus";
+import { jsonError } from "@/lib/http";
 import { getRevision } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  try {
+    await requireUnlock();
+  } catch (error) {
+    return jsonError(error);
+  }
+
   const encoder = new TextEncoder();
   let cleanup = () => undefined;
 
