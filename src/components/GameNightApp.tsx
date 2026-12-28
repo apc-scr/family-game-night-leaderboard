@@ -29,8 +29,16 @@ const MODE_OPTIONS: { id: ScoringMode; title: string; detail: string }[] = [
   },
 ];
 
+function bounceIfLocked(status: number) {
+  if (status === 401) {
+    window.location.reload();
+    throw new Error("Enter the family password.");
+  }
+}
+
 async function fetchState(): Promise<AppState> {
   const response = await fetch("/api/state", { cache: "no-store" });
+  bounceIfLocked(response.status);
   if (!response.ok) throw new Error("Could not load scores.");
   return response.json() as Promise<AppState>;
 }
@@ -45,6 +53,7 @@ async function send(
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
+  bounceIfLocked(response.status);
   const data = (await response.json()) as AppState & { error?: string };
   if (!response.ok) throw new Error(data.error || "Could not save.");
   return data;
