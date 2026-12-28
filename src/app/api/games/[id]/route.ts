@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+import { jsonError, readJson } from "@/lib/http";
+import { removeGame, renameGame } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function PATCH(request: Request, { params }: Params) {
+  try {
+    const { id } = await params;
+    const body = await readJson(request);
+    return NextResponse.json(await renameGame(id, body.name));
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+export async function DELETE(_request: Request, { params }: Params) {
+  try {
+    const { id } = await params;
+    return NextResponse.json(await removeGame(id));
+  } catch (error) {
+    return jsonError(error);
+  }
+}
